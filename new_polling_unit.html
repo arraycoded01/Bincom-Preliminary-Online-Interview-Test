@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New Polling Unit</title>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+
+    <h2>Add Results for a New Polling Unit</h2>
+
+    <form method="POST" action="/save_polling_unit">
+
+        <label>State:</label><br>
+        <select id="state" name="state_id" required>
+            <option value="">-- Select State --</option>
+            {% for s in states %}
+            <option value="{{ s.state_id }}">{{ s.state_name }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>LGA:</label><br>
+        <select id="lga" name="lga_id" required></select>
+        <br><br>
+
+        <label>Ward:</label><br>
+        <select id="ward" name="ward_id" required></select>
+        <br><br>
+
+        <label>Polling Unit Name:</label><br>
+        <input type="text" name="unit_name" required>
+        <br><br>
+
+        <h3>Enter Party Results</h3>
+
+        <table border="1" cellpadding="5">
+            <tr><th>Party</th><th>Score</th></tr>
+
+            <!-- Hardcoded because screenshot shows fixed Nigeria 9 parties -->
+            {% set parties = ["PDP","DPP","ACN","PPA","CDC","JP"] %}
+            {% for p in parties %}
+            <tr>
+                <td>{{ p }}</td>
+                <td><input type="number" name="party_{{ p }}" required></td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+        <button type="submit">Save New Polling Unit</button>
+
+    </form>
+
+
+<script>
+    $("#state").change(function () {
+        let state_id = $(this).val();
+        $("#lga").empty();
+        $("#ward").empty();
+
+        $.getJSON("/get_lgas/" + state_id, function (data) {
+            $("#lga").append('<option value="">-- Select LGA --</option>');
+            $.each(data, function (i, item) {
+                $("#lga").append(`<option value="${item.lga_id}">${item.lga_name}</option>`);
+            });
+        });
+    });
+
+    $("#lga").change(function () {
+        let lga_id = $(this).val();
+        $("#ward").empty();
+
+        $.getJSON("/get_wards/" + lga_id, function (data) {
+            $("#ward").append('<option value="">-- Select Ward --</option>');
+            $.each(data, function (i, item) {
+                $("#ward").append(`<option value="${item.ward_id}">${item.ward_name}</option>`);
+            });
+        });
+    });
+
+</script>
+
+</body>
+</html>

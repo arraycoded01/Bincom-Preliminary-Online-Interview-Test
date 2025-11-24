@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select LGA</title>
+</head>
+<body>
+
+    <h2>Select a Local Government</h2>
+
+    <form method="get" action="/lga_result">
+        <select name="lga_id">
+            {% for l in lgas %}
+            <option value="{{ l.lga_id }}">{{ l.lga_name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">View Summed Result</button>
+    </form>
+
+</body>
+</html>
